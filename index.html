@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#06152B">
 <title>Kulzzy Radio Network</title>
 
@@ -19,9 +19,13 @@
 <link rel="dns-prefetch" href="//kulzzy.github.io">
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
-html { overscroll-behavior-y: auto; }
+html {
+    overscroll-behavior-y: auto;
+}
 
 html, body {
     margin: 0;
@@ -46,25 +50,30 @@ body::before {
     pointer-events: none;
 }
 
+/* MAIN NAVIGATION FRAME */
+
 #kulzzyMainNavigationFrame {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: calc(100vh - 109px);
-    height: calc(100dvh - 109px);
+    height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
     border: 0;
     display: block;
     z-index: 1000;
     background: transparent;
 }
 
+/* FLOATING RADIO PLAYER */
+
 #kulzzyFloatingRadio {
     position: fixed;
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 109px;
+    height: calc(109px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     z-index: 999999999;
     background: #020d1a;
     border-top: 3px solid #ffd000;
@@ -136,16 +145,19 @@ body::before {
         opacity: 1;
         box-shadow: 0 0 6px red, 0 0 15px red;
     }
+
     50% {
         opacity: .25;
         box-shadow: 0 0 10px red, 0 0 25px red;
     }
 }
 
+/* BACK MESSAGE */
+
 #kulzzyBackMessage {
     position: fixed;
     left: 50%;
-    bottom: 125px;
+    bottom: calc(125px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     background: #ffd000;
     color: #06152B;
@@ -159,14 +171,17 @@ body::before {
     box-shadow: 0 3px 12px rgba(0,0,0,.4);
 }
 
+/* MOBILE SCREEN ADJUSTMENTS */
+
 @media (max-width: 650px) {
     #kulzzyMainNavigationFrame {
         height: calc(100vh - 109px);
-        height: calc(100dvh - 109px);
+        height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
     }
 
     #kulzzyFloatingRadio {
-        height: 109px;
+        height: calc(109px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
         border-top-width: 3px;
     }
 
@@ -259,7 +274,7 @@ body::before {
 </div>
 
 <div id="kulzzyBackMessage">
-    Press BACK again to leave Kulzzy Radio
+    Press Back Again to Exit
 </div>
 
 <!-- LISTENER DISPLAY -->
@@ -301,44 +316,30 @@ body::before {
     var navigationFrame = document.getElementById("kulzzyMainNavigationFrame");
     var backMessage = document.getElementById("kulzzyBackMessage");
 
-    var backMessageTimer = null;
     var lastBackTime = 0;
     var backPromptDuration = 2000;
     var handlingBack = false;
+
     var navigationDepth = null;
     var navigationAtRoot = null;
     var navigationStateReceived = false;
 
-    function createBackGuard() {
-        try {
-            history.replaceState(
-                {kulzzyApp: true, screen: "main"},
-                "",
-                location.href
-            );
-
-            history.pushState(
-                {kulzzyApp: true, screen: "guard"},
-                "",
-                location.href
-            );
-        } catch (error) {
-            console.error("Kulzzy Back navigation setup failed:", error);
-        }
-    }
+    var backMessageTimer = null;
 
     function sendNavigationMessage(message) {
+        if (!navigationFrame || !navigationFrame.contentWindow) return;
+
         try {
-            if (navigationFrame && navigationFrame.contentWindow) {
-                navigationFrame.contentWindow.postMessage(message, NAV_ORIGIN);
-            }
+            navigationFrame.contentWindow.postMessage(message, NAV_ORIGIN);
         } catch (error) {
             console.error("Kulzzy navigation message failed:", error);
         }
     }
 
     function requestNavigationState() {
-        sendNavigationMessage({type: "KULZZY_REQUEST_STATE"});
+        sendNavigationMessage({
+            type: "KULZZY_REQUEST_STATE"
+        });
     }
 
     function sendBackToNavigation() {
@@ -351,6 +352,7 @@ body::before {
     function showBackMessage() {
         if (!backMessage) return;
 
+        backMessage.textContent = "Press Back Again to Exit";
         backMessage.style.display = "block";
 
         clearTimeout(backMessageTimer);
@@ -370,7 +372,10 @@ body::before {
     function restoreBackGuard() {
         try {
             history.pushState(
-                {kulzzyApp: true, screen: "guard"},
+                {
+                    kulzzyApp: true,
+                    screen: "guard"
+                },
                 "",
                 location.href
             );
@@ -385,41 +390,54 @@ body::before {
         if (!navigationStateReceived) {
             requestNavigationState();
             sendBackToNavigation();
-            lastBackTime = 0;
-            hideBackMessage();
             restoreBackGuard();
             return;
         }
 
+        /* Return to the previous page inside Kulzzy first. */
+
         if (
             navigationAtRoot === false ||
-            (navigationAtRoot !== true && navigationDepth > 0)
+            navigationDepth > 0
         ) {
             lastBackTime = 0;
             hideBackMessage();
+
             sendBackToNavigation();
             restoreBackGuard();
             return;
         }
 
-        if (!lastBackTime || now - lastBackTime > backPromptDuration) {
+        /* First Back at the home screen. */
+
+        if (
+            !lastBackTime ||
+            now - lastBackTime > backPromptDuration
+        ) {
             lastBackTime = now;
-            hideBackMessage();
             showBackMessage();
             restoreBackGuard();
             return;
         }
 
+        /* Second Back within two seconds. */
+
         lastBackTime = 0;
         hideBackMessage();
+
+        /*
+           Do not restore the history guard here.
+           Allow Android/browser to handle leaving the app.
+        */
     }
 
     window.addEventListener("message", function (event) {
         if (event.origin !== NAV_ORIGIN) return;
 
-        if (!navigationFrame || event.source !== navigationFrame.contentWindow) {
-            return;
-        }
+        if (
+            !navigationFrame ||
+            event.source !== navigationFrame.contentWindow
+        ) return;
 
         var data = event.data;
 
@@ -428,9 +446,7 @@ body::before {
         if (data.type === "KULZZY_NAV_STATE") {
             navigationStateReceived = true;
 
-            navigationDepth = Number.isFinite(Number(data.depth))
-                ? Number(data.depth)
-                : 0;
+            navigationDepth = Number(data.depth) || 0;
 
             navigationAtRoot = typeof data.atRoot === "boolean"
                 ? data.atRoot
@@ -442,6 +458,7 @@ body::before {
         navigationStateReceived = false;
         navigationDepth = null;
         navigationAtRoot = null;
+
         requestNavigationState();
     });
 
@@ -454,22 +471,39 @@ body::before {
 
         setTimeout(function () {
             handlingBack = false;
-        }, 80);
+        }, 100);
     });
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () {
-            createBackGuard();
-            requestNavigationState();
-        }, {once: true});
-    } else {
-        createBackGuard();
+    function initializeBackNavigation() {
+        try {
+            history.replaceState(
+                {
+                    kulzzyApp: true,
+                    screen: "main"
+                },
+                "",
+                location.href
+            );
+
+            history.pushState(
+                {
+                    kulzzyApp: true,
+                    screen: "guard"
+                },
+                "",
+                location.href
+            );
+        } catch (error) {
+            console.error("Kulzzy Back setup failed:", error);
+        }
+
         requestNavigationState();
     }
 
-    window.kulzzyAppBack = function () {
-        handleAppBack();
-    };
+    initializeBackNavigation();
+
+    window.kulzzyAppBack = handleAppBack;
+
 })();
 </script>
 
