@@ -1,201 +1,209 @@
-/* =====================================================
-   KULZZY RADIO NETWORK
-   UNIVERSAL INSTALL SUPPORT
-   Works with the existing installation screen in index.html
-   Does not create a second installation screen.
-===================================================== */
+/* =========================================================
+   KULZZY RADIO NETWORK — PWA INSTALL CONTROLLER
+   Main App | Celebrating Lives Everyday
+   ========================================================= */
 
 (function () {
     "use strict";
 
+    const INSTALL_BUTTON_ID = "kulzzyInstallButton";
+    const INSTALLED_KEY = "kulzzyRadioInstalled";
+
     let deferredInstallPrompt = null;
 
-    const installedKey = "kulzzyRadioInstalled";
-
-    function isInstalled() {
-        try {
-            if (localStorage.getItem(installedKey) === "true") {
-                return true;
-            }
-        } catch (error) {
-            // Continue with browser-based detection.
-        }
-
-        if (
-            window.matchMedia &&
-            (
-                window.matchMedia("(display-mode: standalone)").matches ||
-                window.matchMedia("(display-mode: fullscreen)").matches
-            )
-        ) {
-            return true;
-        }
-
-        return Boolean(
-            window.navigator &&
-            window.navigator.standalone === true
+    /* Detect whether the app is already installed */
+    function isAppInstalled() {
+        return (
+            window.matchMedia("(display-mode: standalone)").matches ||
+            window.matchMedia("(display-mode: fullscreen)").matches ||
+            window.navigator.standalone === true ||
+            localStorage.getItem(INSTALLED_KEY) === "true"
         );
     }
 
-    function rememberInstallation() {
-        try {
-            localStorage.setItem(installedKey, "true");
-        } catch (error) {
-            console.log("Installation status could not be saved.");
-        }
+    /* Get the installation button */
+    function getInstallButton() {
+        return document.getElementById(INSTALL_BUTTON_ID);
+    }
 
-        const startup = document.getElementById(
-            "kulzzyImmediateStartup"
-        );
+    /* Hide install button after installation */
+    function hideInstallButton() {
+        const button = getInstallButton();
 
-        if (startup) {
-            startup.remove();
+        if (button) {
+            button.style.display = "none";
         }
     }
 
-    function isIOS() {
-        return /iphone|ipad|ipod/i.test(
-            navigator.userAgent || ""
+    /* Show install button when installation is available */
+    function showInstallButton() {
+        if (isAppInstalled()) {
+            hideInstallButton();
+            return;
+        }
+
+        const button = getInstallButton();
+
+        if (button) {
+            button.style.display = "block";
+        }
+    }
+
+    /* Mark app as installed */
+    function markAsInstalled() {
+        localStorage.setItem(INSTALLED_KEY, "true");
+        hideInstallButton();
+    }
+
+    /* Display installation instructions */
+    function showManualInstallInstructions() {
+        const isIOS =
+            /iphone|ipad|ipod/i.test(navigator.userAgent) &&
+            !window.MSStream;
+
+        const isAndroid = /android/i.test(navigator.userAgent);
+
+        if (isIOS) {
+            alert(
+                "INSTALL KULZZY RADIO\n\n" +
+                "1. Open this page in Safari.\n" +
+                "2. Tap the Share button.\n" +
+                "3. Select 'Add to Home Screen'.\n" +
+                "4. Tap 'Add'.\n\n" +
+                "Kulzzy Radio will appear on your home screen."
+            );
+            return;
+        }
+
+        if (isAndroid) {
+            alert(
+                "INSTALL KULZZY RADIO\n\n" +
+                "1. Open Kulzzy Radio in Chrome.\n" +
+                "2. Tap the three dots at the top-right.\n" +
+                "3. Select 'Install app' or 'Add to Home screen'.\n" +
+                "4. Confirm the installation.\n\n" +
+                "Enjoy Kulzzy Radio!"
+            );
+            return;
+        }
+
+        alert(
+            "INSTALL KULZZY RADIO\n\n" +
+            "Open this website in Chrome or Microsoft Edge.\n\n" +
+            "Look for the Install icon in the browser address bar, " +
+            "or open the browser menu and select 'Install app'."
         );
     }
 
-    function isAndroid() {
-        return /android/i.test(
-            navigator.userAgent || ""
-        );
-    }
-
-    /*
-       Receive the browser's native installation prompt.
-    */
-    window.addEventListener("beforeinstallprompt", function (event) {
-        event.preventDefault();
-
-        deferredInstallPrompt = event;
-        window.kulzzyInstallPrompt = event;
-
-        console.log("Kulzzy Radio installation prompt is ready.");
-    });
-
-    /*
-       Called by the existing INSTALL APP button in index.html.
-    */
-    window.kulzzyInstallApp = async function () {
-        if (isInstalled()) {
-            rememberInstallation();
+    /* Main installation function */
+    async function installKulzzyRadio() {
+        if (isAppInstalled()) {
+            markAsInstalled();
             return;
         }
 
         if (deferredInstallPrompt) {
-            try {
-                deferredInstallPrompt.prompt();
+            deferredInstallPrompt.prompt();
 
+            try {
                 const result = await deferredInstallPrompt.userChoice;
 
-                console.log(
-                    "Kulzzy Radio installation result:",
-                    result.outcome
-                );
-
-                if (result.outcome === "accepted") {
-                    rememberInstallation();
+                if (result && result.outcome === "accepted") {
+                    console.log("Kulzzy Radio installation accepted.");
+                } else {
+                    console.log("Kulzzy Radio installation dismissed.");
                 }
             } catch (error) {
                 console.error("Installation prompt error:", error);
-
-                alert(
-                    "The installation prompt could not open. " +
-                    "Please use your browser menu to install Kulzzy Radio."
-                );
-            } finally {
-                deferredInstallPrompt = null;
-                window.kulzzyInstallPrompt = null;
             }
 
+            deferredInstallPrompt = null;
             return;
         }
 
-        /*
-           iPhone and iPad installation is manual.
-        */
-        if (isIOS()) {
-            alert(
-                "TO INSTALL KULZZY RADIO ON IPHONE OR IPAD:\n\n" +
-                "1. Open this website in your browser.\n" +
-                "2. Tap the Share button.\n" +
-                "3. Choose Add to Home Screen.\n" +
-                "4. Enable Open as Web App if shown.\n" +
-                "5. Tap Add.\n\n" +
-                "If Add to Home Screen is missing, look under " +
-                "Edit Actions in the Share menu."
-            );
+        showManualInstallInstructions();
+    }
 
-            return;
-        }
+    /* Make installation function available globally */
+    window.kulzzyInstallApp = installKulzzyRadio;
 
-        /*
-           Android manual installation.
-        */
-        if (isAndroid()) {
-            alert(
-                "TO INSTALL KULZZY RADIO ON ANDROID:\n\n" +
-                "1. Open this website in Chrome or another supported browser.\n" +
-                "2. Tap the browser menu ⋮.\n" +
-                "3. Choose Install app or Add to Home screen.\n" +
-                "4. Follow the instructions shown by your phone.\n\n" +
-                "If the option is missing, update your browser " +
-                "and open the website directly rather than inside another app."
-            );
+    /* Capture the browser's native installation prompt */
+    window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
 
-            return;
-        }
+        deferredInstallPrompt = event;
 
-        /*
-           Desktop installation.
-        */
-        alert(
-            "TO INSTALL KULZZY RADIO ON YOUR COMPUTER:\n\n" +
-            "Open this website in a supported browser such as Chrome or Edge.\n" +
-            "Open the browser menu and choose Install Kulzzy Radio or Install.\n\n" +
-            "If the option is not available, the browser may not support " +
-            "installation on this device or the website may not meet its criteria."
-        );
-    };
+        console.log("Kulzzy Radio installation is available.");
 
-    /*
-       When installation succeeds, close the existing install screen.
-    */
-    window.addEventListener("appinstalled", function () {
-        deferredInstallPrompt = null;
-        window.kulzzyInstallPrompt = null;
-
-        rememberInstallation();
-
-        console.log("Kulzzy Radio was installed.");
+        showInstallButton();
     });
 
-    /*
-       If the app is already running as an installed web app,
-       remove the startup installation screen.
-    */
-    function checkInstalledState() {
-        if (isInstalled()) {
-            const startup = document.getElementById(
-                "kulzzyImmediateStartup"
-            );
+    /* Detect successful installation */
+    window.addEventListener("appinstalled", function () {
+        console.log("Kulzzy Radio successfully installed.");
 
-            if (startup) {
-                startup.remove();
+        markAsInstalled();
+
+        deferredInstallPrompt = null;
+    });
+
+    /* Connect the installation button */
+    function connectInstallButton() {
+        const button = getInstallButton();
+
+        if (!button) {
+            return;
+        }
+
+        if (isAppInstalled()) {
+            hideInstallButton();
+            return;
+        }
+
+        button.addEventListener("click", installKulzzyRadio);
+
+        showInstallButton();
+    }
+
+    /* Detect standalone mode changes */
+    function monitorDisplayMode() {
+        const standaloneQuery = window.matchMedia(
+            "(display-mode: standalone)"
+        );
+
+        function updateInstallVisibility() {
+            if (isAppInstalled()) {
+                hideInstallButton();
             }
+        }
+
+        if (standaloneQuery.addEventListener) {
+            standaloneQuery.addEventListener(
+                "change",
+                updateInstallVisibility
+            );
+        } else if (standaloneQuery.addListener) {
+            standaloneQuery.addListener(updateInstallVisibility);
+        }
+    }
+
+    /* Initialize installation controller */
+    function initializeKulzzyInstall() {
+        connectInstallButton();
+        monitorDisplayMode();
+
+        if (isAppInstalled()) {
+            hideInstallButton();
         }
     }
 
     if (document.readyState === "loading") {
         document.addEventListener(
             "DOMContentLoaded",
-            checkInstalledState
+            initializeKulzzyInstall
         );
     } else {
-        checkInstalledState();
+        initializeKulzzyInstall();
     }
+
 })();
