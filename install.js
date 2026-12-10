@@ -6,204 +6,135 @@
 (function () {
     "use strict";
 
-    const INSTALL_BUTTON_ID = "kulzzyInstallButton";
-    const INSTALLED_KEY = "kulzzyRadioInstalled";
+    const BUTTON_ID = "kulzzyInstallButton";
+    let installPrompt = null;
 
-    let deferredInstallPrompt = null;
+    function getButton() {
+        return document.getElementById(BUTTON_ID);
+    }
 
-    /* Detect whether the app is already installed */
-    function isAppInstalled() {
+    function isInstalledApp() {
         return (
             window.matchMedia("(display-mode: standalone)").matches ||
             window.matchMedia("(display-mode: fullscreen)").matches ||
-            window.navigator.standalone === true ||
-            localStorage.getItem(INSTALLED_KEY) === "true"
+            window.navigator.standalone === true
         );
     }
 
-    /* Get the installation button */
-    function getInstallButton() {
-        return document.getElementById(INSTALL_BUTTON_ID);
-    }
+    function hideButton() {
+        const btn = getButton();
 
-    /* Hide install button after installation */
-    function hideInstallButton() {
-        const button = getInstallButton();
-
-        if (button) {
-            button.style.display = "none";
+        if (btn) {
+            btn.hidden = true;
+            btn.style.display = "none";
         }
     }
 
-    /* Show install button when installation is available */
-    function showInstallButton() {
-        if (isAppInstalled()) {
-            hideInstallButton();
+    function showButton() {
+        const btn = getButton();
+
+        if (!btn || isInstalledApp() || !installPrompt) {
+            hideButton();
             return;
         }
 
-        const button = getInstallButton();
-
-        if (button) {
-            button.style.display = "block";
-        }
+        btn.hidden = false;
+        btn.style.display = "inline-flex";
     }
 
-    /* Mark app as installed */
-    function markAsInstalled() {
-        localStorage.setItem(INSTALLED_KEY, "true");
-        hideInstallButton();
-    }
-
-    /* Display installation instructions */
-    function showManualInstallInstructions() {
-        const isIOS =
-            /iphone|ipad|ipod/i.test(navigator.userAgent) &&
-            !window.MSStream;
-
-        const isAndroid = /android/i.test(navigator.userAgent);
-
-        if (isIOS) {
-            alert(
-                "INSTALL KULZZY RADIO\n\n" +
-                "1. Open this page in Safari.\n" +
-                "2. Tap the Share button.\n" +
-                "3. Select 'Add to Home Screen'.\n" +
-                "4. Tap 'Add'.\n\n" +
-                "Kulzzy Radio will appear on your home screen."
-            );
-            return;
-        }
-
-        if (isAndroid) {
-            alert(
-                "INSTALL KULZZY RADIO\n\n" +
-                "1. Open Kulzzy Radio in Chrome.\n" +
-                "2. Tap the three dots at the top-right.\n" +
-                "3. Select 'Install app' or 'Add to Home screen'.\n" +
-                "4. Confirm the installation.\n\n" +
-                "Enjoy Kulzzy Radio!"
-            );
-            return;
-        }
-
-        alert(
-            "INSTALL KULZZY RADIO\n\n" +
-            "Open this website in Chrome or Microsoft Edge.\n\n" +
-            "Look for the Install icon in the browser address bar, " +
-            "or open the browser menu and select 'Install app'."
-        );
-    }
-
-    /* Main installation function */
     async function installKulzzyRadio() {
-        if (isAppInstalled()) {
-            markAsInstalled();
+        if (isInstalledApp()) {
+            hideButton();
             return;
         }
 
-        if (deferredInstallPrompt) {
-            deferredInstallPrompt.prompt();
+        if (!installPrompt) {
+            hideButton();
+            return;
+        }
 
-            try {
-                const result = await deferredInstallPrompt.userChoice;
+        const promptEvent = installPrompt;
 
-                if (result && result.outcome === "accepted") {
-                    console.log("Kulzzy Radio installation accepted.");
-                } else {
-                    console.log("Kulzzy Radio installation dismissed.");
-                }
-            } catch (error) {
-                console.error("Installation prompt error:", error);
+        installPrompt = null;
+        hideButton();
+
+        try {
+            await promptEvent.prompt();
+
+            const result = await promptEvent.userChoice;
+
+            if (result && result.outcome === "accepted") {
+                console.log("Kulzzy Radio installation accepted.");
+            } else {
+                console.log("Kulzzy Radio installation dismissed.");
             }
 
-            deferredInstallPrompt = null;
-            return;
+        } catch (error) {
+            console.error("Kulzzy installation error:", error);
         }
-
-        showManualInstallInstructions();
     }
 
-    /* Make installation function available globally */
     window.kulzzyInstallApp = installKulzzyRadio;
 
-    /* Capture the browser's native installation prompt */
+    function initialize() {
+        // CRITICAL: Hide immediately on every page load.
+        hideButton();
+
+        const btn = getButton();
+
+        if (btn) {
+            btn.addEventListener("click", installKulzzyRadio);
+        }
+    }
+
+    // Only show INSTALL APP when the browser confirms
+    // that this user can install the application.
     window.addEventListener("beforeinstallprompt", function (event) {
         event.preventDefault();
 
-        deferredInstallPrompt = event;
+        if (isInstalledApp()) {
+            hideButton();
+            return;
+        }
 
-        console.log("Kulzzy Radio installation is available.");
-
-        showInstallButton();
+        installPrompt = event;
+        showButton();
     });
 
-    /* Detect successful installation */
+    // Hide immediately after successful installation.
     window.addEventListener("appinstalled", function () {
+        installPrompt = null;
+        hideButton();
+
         console.log("Kulzzy Radio successfully installed.");
-
-        markAsInstalled();
-
-        deferredInstallPrompt = null;
     });
 
-    /* Connect the installation button */
-    function connectInstallButton() {
-        const button = getInstallButton();
+    // Watch for the app entering installed display mode.
+    const standalone = window.matchMedia(
+        "(display-mode: standalone)"
+    );
 
-        if (!button) {
-            return;
-        }
-
-        if (isAppInstalled()) {
-            hideInstallButton();
-            return;
-        }
-
-        button.addEventListener("click", installKulzzyRadio);
-
-        showInstallButton();
-    }
-
-    /* Detect standalone mode changes */
-    function monitorDisplayMode() {
-        const standaloneQuery = window.matchMedia(
-            "(display-mode: standalone)"
-        );
-
-        function updateInstallVisibility() {
-            if (isAppInstalled()) {
-                hideInstallButton();
+    if (standalone.addEventListener) {
+        standalone.addEventListener("change", function () {
+            if (isInstalledApp()) {
+                hideButton();
             }
-        }
-
-        if (standaloneQuery.addEventListener) {
-            standaloneQuery.addEventListener(
-                "change",
-                updateInstallVisibility
-            );
-        } else if (standaloneQuery.addListener) {
-            standaloneQuery.addListener(updateInstallVisibility);
-        }
-    }
-
-    /* Initialize installation controller */
-    function initializeKulzzyInstall() {
-        connectInstallButton();
-        monitorDisplayMode();
-
-        if (isAppInstalled()) {
-            hideInstallButton();
-        }
+        });
+    } else if (standalone.addListener) {
+        standalone.addListener(function () {
+            if (isInstalledApp()) {
+                hideButton();
+            }
+        });
     }
 
     if (document.readyState === "loading") {
         document.addEventListener(
             "DOMContentLoaded",
-            initializeKulzzyInstall
+            initialize
         );
     } else {
-        initializeKulzzyInstall();
+        initialize();
     }
 
 })();
