@@ -13,466 +13,989 @@
 <link rel="preconnect" href="https://krn-navigation-bar.pages.dev" crossorigin>
 <link rel="preconnect" href="https://kulzzy-auto-player.pages.dev" crossorigin>
 <link rel="preconnect" href="https://kulzzy.github.io" crossorigin>
+
 <link rel="dns-prefetch" href="//krn-navigation-bar.pages.dev">
 <link rel="dns-prefetch" href="//kulzzy-auto-player.pages.dev">
 <link rel="dns-prefetch" href="//kulzzy.github.io">
 
 <style>
-*{box-sizing:border-box}
-html{overscroll-behavior-y:auto}
-html,body{
- margin:0;padding:0;width:100%;height:auto;min-height:calc(100dvh + 1px);
- overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto;touch-action:pan-y;
- font-family:Arial,Helvetica,sans-serif;
- background:#020d1a url("./kulzzy-listeners-background.png") center center/cover no-repeat fixed
-}
-body::before{
- content:"";position:fixed;inset:0;
- background:url("./kulzzy-listeners-background.png") center center/cover no-repeat;
- z-index:0;pointer-events:none
+* {
+    box-sizing: border-box;
 }
 
-/* VISIBLE PWA INSTALL BUTTON */
-#kulzzyInstallButton{
- position:fixed;
- top:max(12px,env(safe-area-inset-top,12px));
- right:12px;
- z-index:1002;
- display:inline-flex;
- align-items:center;
- justify-content:center;
- min-height:42px;
- padding:0 17px;
- border:2px solid #fff;
- border-radius:30px;
- background:linear-gradient(135deg,#ffe36a,#ffd000 55%,#dca900);
- color:#06152B;
- font-size:12px;
- font-weight:900;
- letter-spacing:.5px;
- box-shadow:0 3px 14px rgba(0,0,0,.55);
- cursor:pointer;
- -webkit-tap-highlight-color:transparent
+html {
+    overscroll-behavior-y: auto;
 }
-#kulzzyInstallButton:active{transform:scale(.96)}
-#kulzzyInstallButton[hidden]{display:none!important}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: auto;
+    min-height: calc(100dvh + 1px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #020d1a url("./kulzzy-listeners-background.png") center center / cover no-repeat fixed;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: url("./kulzzy-listeners-background.png") center center / cover no-repeat;
+    z-index: 0;
+    pointer-events: none;
+}
 
 /* MAIN NAVIGATION FRAME */
-#kulzzyMainNavigationFrame{
- position:fixed;top:0;left:0;width:100%;
- height:calc(100vh - 109px);
- height:calc(100dvh - 109px - env(safe-area-inset-bottom,0px));
- border:0;display:block;z-index:1000;background:transparent
+
+#kulzzyMainNavigationFrame {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100vh - 109px);
+    height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
+    border: 0;
+    display: block;
+    z-index: 1000;
+    background: transparent;
 }
 
 /* SHARED SONG PLAYER CONNECTION */
-#kulzzySharedSongLayer{
- position:fixed;top:0;left:0;width:100%;
- height:calc(100vh - 109px);
- height:calc(100dvh - 109px - env(safe-area-inset-bottom,0px));
- z-index:1001;background:#06122a;overflow:hidden
+
+#kulzzySharedSongLayer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100vh - 109px);
+    height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
+    z-index: 1001;
+    background: #06122a;
+    overflow: hidden;
 }
-#kulzzySharedSongLayer[hidden]{display:none!important}
-#kulzzySharedSongFrame{width:100%;height:100%;border:0;display:block;background:#06122a}
-#kulzzySharedSongClose{
- position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;
- z-index:1003;background:#ffd000;color:#06152B;border:2px solid #fff;
- border-radius:30px;padding:11px 16px;font-size:12px;font-weight:900;
- cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.5)
+
+#kulzzySharedSongLayer[hidden] {
+    display: none !important;
+}
+
+#kulzzySharedSongFrame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #06122a;
+}
+
+#kulzzySharedSongClose {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    right: 12px;
+    z-index: 1003;
+    background: #ffd000;
+    color: #06152B;
+    border: 2px solid #fff;
+    border-radius: 30px;
+    padding: 11px 16px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,.5);
 }
 
 /* FLOATING RADIO PLAYER */
-#kulzzyFloatingRadio{
- position:fixed;left:0;bottom:0;width:100%;
- height:calc(109px + env(safe-area-inset-bottom,0px));
- padding-bottom:env(safe-area-inset-bottom,0px);
- z-index:999999999;background:#020d1a;border-top:3px solid #ffd000;
- box-shadow:0 -4px 15px rgba(0,0,0,.65);overflow:hidden
+
+#kulzzyFloatingRadio {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(109px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 999999999;
+    background: #020d1a;
+    border-top: 3px solid #ffd000;
+    box-shadow: 0 -4px 15px rgba(0,0,0,.65);
+    overflow: hidden;
 }
-.kulzzyFloatRow{width:100%;height:106px;display:flex;align-items:stretch}
-.kulzzyFloatPlayer{flex:1;min-width:0;height:106px;background:#020d1a}
-.kulzzyFloatPlayer iframe{width:100%;height:100%;border:0;display:block}
-.kulzzyFloatListeners{
- width:180px;min-width:180px;height:106px;background:#020d1a;
- border-left:2px solid #ffd000;display:flex;align-items:center;
- justify-content:center;text-align:center;padding:5px
+
+.kulzzyFloatRow {
+    width: 100%;
+    height: 106px;
+    display: flex;
+    align-items: stretch;
 }
-.kulzzyFloatListenerTitle{color:white;font-size:11px;font-weight:bold;white-space:nowrap}
-.kulzzyFloatDot{
- display:inline-block;width:10px;height:10px;background:red;border-radius:50%;
- margin-right:5px;animation:kulzzyFloatBlink 1s infinite
+
+.kulzzyFloatPlayer {
+    flex: 1;
+    min-width: 0;
+    height: 106px;
+    background: #020d1a;
 }
-.kulzzyFloatNumber{color:#ff0015;font-size:36px;font-weight:900;line-height:1;margin-top:5px}
-@keyframes kulzzyFloatBlink{
- 0%,100%{opacity:1;box-shadow:0 0 6px red,0 0 15px red}
- 50%{opacity:.25;box-shadow:0 0 10px red,0 0 25px red}
+
+.kulzzyFloatPlayer iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.kulzzyFloatListeners {
+    width: 180px;
+    min-width: 180px;
+    height: 106px;
+    background: #020d1a;
+    border-left: 2px solid #ffd000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5px;
+}
+
+.kulzzyFloatListenerTitle {
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.kulzzyFloatDot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: red;
+    border-radius: 50%;
+    margin-right: 5px;
+    animation: kulzzyFloatBlink 1s infinite;
+}
+
+.kulzzyFloatNumber {
+    color: #ff0015;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1;
+    margin-top: 5px;
+}
+
+@keyframes kulzzyFloatBlink {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 6px red, 0 0 15px red;
+    }
+
+    50% {
+        opacity: .25;
+        box-shadow: 0 0 10px red, 0 0 25px red;
+    }
 }
 
 /* BACK MESSAGE */
-#kulzzyBackMessage{
- position:fixed;left:50%;bottom:calc(125px + env(safe-area-inset-bottom,0px));
- transform:translateX(-50%);background:#ffd000;color:#06152B;
- padding:12px 20px;border-radius:30px;font-size:13px;font-weight:bold;
- z-index:9999999999;display:none;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.4)
+
+#kulzzyBackMessage {
+    position: fixed;
+    left: 50%;
+    bottom: calc(125px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    background: #ffd000;
+    color: #06152B;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: bold;
+    z-index: 9999999999;
+    display: none;
+    white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(0,0,0,.4);
 }
 
-@media(max-width:650px){
- #kulzzyMainNavigationFrame,#kulzzySharedSongLayer{
-  height:calc(100vh - 109px);
-  height:calc(100dvh - 109px - env(safe-area-inset-bottom,0px))
- }
- #kulzzyFloatingRadio{
-  height:calc(109px + env(safe-area-inset-bottom,0px));
-  padding-bottom:env(safe-area-inset-bottom,0px);border-top-width:3px
- }
- .kulzzyFloatRow{height:106px}
- .kulzzyFloatPlayer{width:72%;height:106px;flex:none}
- .kulzzyFloatListeners{
-  width:28%;min-width:28%;height:106px;padding:4px 2px;border-left:2px solid #ffd000
- }
- .kulzzyFloatListenerTitle{font-size:10px;white-space:normal}
- .kulzzyFloatDot{width:8px;height:8px;margin-right:3px}
- .kulzzyFloatNumber{font-size:30px;margin-top:5px}
- #kulzzyInstallButton{min-height:40px;padding:0 14px;font-size:11px}
+/* MOBILE SCREEN ADJUSTMENTS */
+
+@media (max-width: 650px) {
+    #kulzzyMainNavigationFrame {
+        height: calc(100vh - 109px);
+        height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
+    }
+
+    #kulzzySharedSongLayer {
+        height: calc(100vh - 109px);
+        height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
+    }
+
+    #kulzzyFloatingRadio {
+        height: calc(109px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border-top-width: 3px;
+    }
+
+    .kulzzyFloatRow {
+        height: 106px;
+    }
+
+    .kulzzyFloatPlayer {
+        width: 72%;
+        height: 106px;
+        flex: none;
+    }
+
+    .kulzzyFloatListeners {
+        width: 28%;
+        min-width: 28%;
+        height: 106px;
+        padding: 4px 2px;
+        border-left: 2px solid #ffd000;
+    }
+
+    .kulzzyFloatListenerTitle {
+        font-size: 10px;
+        white-space: normal;
+    }
+
+    .kulzzyFloatDot {
+        width: 8px;
+        height: 8px;
+        margin-right: 3px;
+    }
+
+    .kulzzyFloatNumber {
+        font-size: 30px;
+        margin-top: 5px;
+    }
 }
-@media(max-width:380px){
- .kulzzyFloatListenerTitle{font-size:9px}
- .kulzzyFloatNumber{font-size:26px}
+
+@media (max-width: 380px) {
+    .kulzzyFloatListenerTitle {
+        font-size: 9px;
+    }
+
+    .kulzzyFloatNumber {
+        font-size: 26px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<button id="kulzzyInstallButton" type="button" aria-label="Install Kulzzy Radio app">
- INSTALL APP
-</button>
-
 <!-- MAIN NAVIGATION -->
+
 <iframe
- id="kulzzyMainNavigationFrame"
- title="Kulzzy Radio Main Navigation"
- src="https://krn-navigation-bar.pages.dev/"
- loading="eager"
- allow="autoplay; clipboard-write; encrypted-media; fullscreen; camera; microphone">
+    id="kulzzyMainNavigationFrame"
+    title="Kulzzy Radio Main Navigation"
+    src="https://krn-navigation-bar.pages.dev/"
+    loading="eager"
+    allow="autoplay; clipboard-write; encrypted-media; fullscreen; camera; microphone">
 </iframe>
 
 <!-- SHARED SONG PLAYER CONNECTION -->
+
 <div id="kulzzySharedSongLayer" hidden>
- <button id="kulzzySharedSongClose" type="button">✕ BACK TO KULZZY APP</button>
- <iframe
-  id="kulzzySharedSongFrame"
-  title="Kulzzy Radio Artist Shared Song Player"
-  allow="autoplay; clipboard-write; encrypted-media"
-  loading="eager">
- </iframe>
+
+    <button
+        id="kulzzySharedSongClose"
+        type="button">
+        ✕ BACK TO KULZZY APP
+    </button>
+
+    <iframe
+        id="kulzzySharedSongFrame"
+        title="Kulzzy Radio Artist Shared Song Player"
+        allow="autoplay; clipboard-write; encrypted-media"
+        loading="eager">
+    </iframe>
+
 </div>
 
 <!-- FLOATING RADIO PLAYER -->
+
 <div id="kulzzyFloatingRadio">
- <div class="kulzzyFloatRow">
-  <div class="kulzzyFloatPlayer">
-   <iframe
-    id="kulzzyRadioPlayerFrame"
-    src="https://kulzzy-auto-player.pages.dev/"
-    title="Kulzzy Radio Network Audio Player"
-    allow="autoplay"
-    scrolling="no">
-   </iframe>
-  </div>
-  <div class="kulzzyFloatListeners">
-   <div>
-    <div class="kulzzyFloatListenerTitle"><span class="kulzzyFloatDot"></span>OUR LISTENERS</div>
-    <div id="kulzzyFloatingListenerNumber" class="kulzzyFloatNumber">0</div>
-   </div>
-  </div>
- </div>
+    <div class="kulzzyFloatRow">
+
+        <div class="kulzzyFloatPlayer">
+            <iframe
+                id="kulzzyRadioPlayerFrame"
+                src="https://kulzzy-auto-player.pages.dev/"
+                title="Kulzzy Radio Network Audio Player"
+                allow="autoplay"
+                scrolling="no">
+            </iframe>
+        </div>
+
+        <div class="kulzzyFloatListeners">
+            <div>
+                <div class="kulzzyFloatListenerTitle">
+                    <span class="kulzzyFloatDot"></span>
+                    OUR LISTENERS
+                </div>
+
+                <div id="kulzzyFloatingListenerNumber" class="kulzzyFloatNumber">0</div>
+            </div>
+        </div>
+
+    </div>
 </div>
 
-<div id="kulzzyBackMessage">Press Back Again to Exit</div>
+<div id="kulzzyBackMessage">
+    Press Back Again to Exit
+</div>
 
 <!-- SHARED SONG LINK RECEIVER -->
+
 <script>
-(function(){
- "use strict";
- const MUSIC_STREAMING_URL="https://music-streaming.donshangti2.workers.dev/";
- const params=new URLSearchParams(window.location.search);
- const songId=params.get("song");
- const songTitle=params.get("title");
- const songLayer=document.getElementById("kulzzySharedSongLayer");
- const songFrame=document.getElementById("kulzzySharedSongFrame");
- const closeButton=document.getElementById("kulzzySharedSongClose");
- if(!songId)return;
- const songURL=new URL(MUSIC_STREAMING_URL);
- songURL.searchParams.set("song",songId);
- if(songTitle)songURL.searchParams.set("title",songTitle);
- songLayer.hidden=false;
- songFrame.src=songURL.toString();
- closeButton.addEventListener("click",function(){
-  songFrame.src="about:blank";
-  songLayer.hidden=true;
-  try{
-   const cleanURL=new URL(window.location.href);
-   cleanURL.searchParams.delete("song");
-   cleanURL.searchParams.delete("title");
-   window.history.replaceState({kulzzyApp:true},"",cleanURL.pathname+cleanURL.search+cleanURL.hash);
-  }catch(error){console.warn("Could not clean shared song URL:",error)}
- });
- console.log("Kulzzy shared song connection activated:",songId);
+(function () {
+    "use strict";
+
+    const MUSIC_STREAMING_URL =
+        "https://music-streaming.donshangti2.workers.dev/";
+
+    const params = new URLSearchParams(window.location.search);
+
+    const songId = params.get("song");
+
+    const songTitle = params.get("title");
+
+    const songLayer = document.getElementById(
+        "kulzzySharedSongLayer"
+    );
+
+    const songFrame = document.getElementById(
+        "kulzzySharedSongFrame"
+    );
+
+    const closeButton = document.getElementById(
+        "kulzzySharedSongClose"
+    );
+
+    if (!songId) {
+        return;
+    }
+
+    /*
+    RECEIVE THE ARTIST'S SONG ID
+
+    The main application receives the song ID
+    from the artist's shared link and forwards
+    it to the Music Streaming Worker.
+    */
+
+    const songURL = new URL(MUSIC_STREAMING_URL);
+
+    songURL.searchParams.set("song", songId);
+
+    if (songTitle) {
+        songURL.searchParams.set("title", songTitle);
+    }
+
+    /*
+    OPEN THE MUSIC STREAMING PAGE INSIDE
+    THE KULZZY RADIO MAIN APPLICATION.
+    */
+
+    songLayer.hidden = false;
+
+    songFrame.src = songURL.toString();
+
+    /*
+    RETURN TO THE NORMAL KULZZY APP.
+
+    Removing the iframe source also stops
+    playback when the listener closes the page.
+    */
+
+    closeButton.addEventListener("click", function () {
+
+        songFrame.src = "about:blank";
+
+        songLayer.hidden = true;
+
+        try {
+            const cleanURL = new URL(window.location.href);
+
+            cleanURL.searchParams.delete("song");
+            cleanURL.searchParams.delete("title");
+
+            window.history.replaceState(
+                {kulzzyApp: true},
+                "",
+                cleanURL.pathname + cleanURL.search + cleanURL.hash
+            );
+
+        } catch (error) {
+            console.warn("Could not clean shared song URL:", error);
+        }
+
+    });
+
+    console.log(
+        "Kulzzy shared song connection activated:",
+        songId
+    );
+
 })();
 </script>
 
 <!-- LISTENER DISPLAY -->
+
 <script>
-(function(){
- var count=Math.floor(Math.random()*9000)+1000;
- var display=document.getElementById("kulzzyFloatingListenerNumber");
- if(!display)return;
- display.textContent=count.toLocaleString();
- setInterval(function(){
-  var increase=Math.random()>.5;
-  var change=(Math.floor(Math.random()*8)+1)*10;
-  if(increase)count+=change;else count-=change;
-  if(count<1000)count=1000;
-  if(count>9999)count=9999;
-  display.textContent=count.toLocaleString();
- },4000);
+(function () {
+    var count = Math.floor(Math.random() * 9000) + 1000;
+    var display = document.getElementById("kulzzyFloatingListenerNumber");
+
+    if (!display) return;
+
+    display.textContent = count.toLocaleString();
+
+    setInterval(function () {
+        var increase = Math.random() > 0.5;
+        var change = (Math.floor(Math.random() * 8) + 1) * 10;
+
+        if (increase) {
+            count += change;
+        } else {
+            count -= change;
+        }
+
+        if (count < 1000) count = 1000;
+        if (count > 9999) count = 9999;
+
+        display.textContent = count.toLocaleString();
+    }, 4000);
 })();
 </script>
 
 <!-- CENTRAL APP BACK NAVIGATION -->
-<script>
-(function(){
- "use strict";
- var NAV_ORIGIN="https://krn-navigation-bar.pages.dev";
- var navigationFrame=document.getElementById("kulzzyMainNavigationFrame");
- var backMessage=document.getElementById("kulzzyBackMessage");
- var lastBackTime=0;
- var backPromptDuration=2000;
- var handlingBack=false;
- var navigationDepth=null;
- var navigationAtRoot=null;
- var navigationStateReceived=false;
- var backMessageTimer=null;
 
- function sendNavigationMessage(message){
-  if(!navigationFrame||!navigationFrame.contentWindow)return;
-  try{navigationFrame.contentWindow.postMessage(message,NAV_ORIGIN)}
-  catch(error){console.error("Kulzzy navigation message failed:",error)}
- }
- function requestNavigationState(){sendNavigationMessage({type:"KULZZY_REQUEST_STATE"})}
- function sendBackToNavigation(){sendNavigationMessage({type:"KULZZY_APP_BACK",source:"KULZZY_MAIN_APP"})}
- function showBackMessage(){
-  if(!backMessage)return;
-  backMessage.textContent="Press Back Again to Exit";
-  backMessage.style.display="block";
-  clearTimeout(backMessageTimer);
-  backMessageTimer=setTimeout(function(){backMessage.style.display="none"},backPromptDuration);
- }
- function hideBackMessage(){
-  if(!backMessage)return;
-  backMessage.style.display="none";
-  clearTimeout(backMessageTimer);
- }
- function restoreBackGuard(){
-  try{history.pushState({kulzzyApp:true,screen:"guard"},"",location.href)}
-  catch(error){console.error("Could not restore Kulzzy history guard:",error)}
- }
- function handleAppBack(){
-  var now=Date.now();
-  if(!navigationStateReceived){
-   requestNavigationState();sendBackToNavigation();restoreBackGuard();return;
-  }
-  if(navigationAtRoot===false||navigationDepth>0){
-   lastBackTime=0;hideBackMessage();sendBackToNavigation();restoreBackGuard();return;
-  }
-  if(!lastBackTime||now-lastBackTime>backPromptDuration){
-   lastBackTime=now;showBackMessage();restoreBackGuard();return;
-  }
-  lastBackTime=0;hideBackMessage();
- }
- window.addEventListener("message",function(event){
-  if(event.origin!==NAV_ORIGIN)return;
-  if(!navigationFrame||event.source!==navigationFrame.contentWindow)return;
-  var data=event.data;
-  if(!data||typeof data!=="object")return;
-  if(data.type==="KULZZY_NAV_STATE"){
-   navigationStateReceived=true;
-   navigationDepth=Number(data.depth)||0;
-   navigationAtRoot=typeof data.atRoot==="boolean"?data.atRoot:navigationDepth<=0;
-  }
- });
- navigationFrame.addEventListener("load",function(){
-  navigationStateReceived=false;navigationDepth=null;navigationAtRoot=null;requestNavigationState();
- });
- window.addEventListener("popstate",function(){
-  if(handlingBack)return;
-  handlingBack=true;handleAppBack();
-  setTimeout(function(){handlingBack=false},100);
- });
- function initializeBackNavigation(){
-  try{
-   history.replaceState({kulzzyApp:true,screen:"main"},"",location.href);
-   history.pushState({kulzzyApp:true,screen:"guard"},"",location.href);
-  }catch(error){console.error("Kulzzy Back setup failed:",error)}
-  requestNavigationState();
- }
- initializeBackNavigation();
- window.kulzzyAppBack=handleAppBack;
+<script>
+(function () {
+    "use strict";
+
+    var NAV_ORIGIN = "https://krn-navigation-bar.pages.dev";
+    var navigationFrame = document.getElementById("kulzzyMainNavigationFrame");
+    var backMessage = document.getElementById("kulzzyBackMessage");
+
+    var lastBackTime = 0;
+    var backPromptDuration = 2000;
+    var handlingBack = false;
+
+    var navigationDepth = null;
+    var navigationAtRoot = null;
+    var navigationStateReceived = false;
+
+    var backMessageTimer = null;
+
+    function sendNavigationMessage(message) {
+        if (!navigationFrame || !navigationFrame.contentWindow) return;
+
+        try {
+            navigationFrame.contentWindow.postMessage(message, NAV_ORIGIN);
+        } catch (error) {
+            console.error("Kulzzy navigation message failed:", error);
+        }
+    }
+
+    function requestNavigationState() {
+        sendNavigationMessage({
+            type: "KULZZY_REQUEST_STATE"
+        });
+    }
+
+    function sendBackToNavigation() {
+        sendNavigationMessage({
+            type: "KULZZY_APP_BACK",
+            source: "KULZZY_MAIN_APP"
+        });
+    }
+
+    function showBackMessage() {
+        if (!backMessage) return;
+
+        backMessage.textContent = "Press Back Again to Exit";
+        backMessage.style.display = "block";
+
+        clearTimeout(backMessageTimer);
+
+        backMessageTimer = setTimeout(function () {
+            backMessage.style.display = "none";
+        }, backPromptDuration);
+    }
+
+    function hideBackMessage() {
+        if (!backMessage) return;
+
+        backMessage.style.display = "none";
+        clearTimeout(backMessageTimer);
+    }
+
+    function restoreBackGuard() {
+        try {
+            history.pushState(
+                {
+                    kulzzyApp: true,
+                    screen: "guard"
+                },
+                "",
+                location.href
+            );
+        } catch (error) {
+            console.error("Could not restore Kulzzy history guard:", error);
+        }
+    }
+
+    function handleAppBack() {
+        var now = Date.now();
+
+        if (!navigationStateReceived) {
+            requestNavigationState();
+            sendBackToNavigation();
+            restoreBackGuard();
+            return;
+        }
+
+        /* Return to the previous page inside Kulzzy first. */
+
+        if (
+            navigationAtRoot === false ||
+            navigationDepth > 0
+        ) {
+            lastBackTime = 0;
+            hideBackMessage();
+
+            sendBackToNavigation();
+            restoreBackGuard();
+            return;
+        }
+
+        /* First Back at the home screen. */
+
+        if (
+            !lastBackTime ||
+            now - lastBackTime > backPromptDuration
+        ) {
+            lastBackTime = now;
+            showBackMessage();
+            restoreBackGuard();
+            return;
+        }
+
+        /* Second Back within two seconds. */
+
+        lastBackTime = 0;
+        hideBackMessage();
+
+        /*
+           Do not restore the history guard here.
+           Allow Android/browser to handle leaving the app.
+        */
+    }
+
+    window.addEventListener("message", function (event) {
+        if (event.origin !== NAV_ORIGIN) return;
+
+        if (
+            !navigationFrame ||
+            event.source !== navigationFrame.contentWindow
+        ) return;
+
+        var data = event.data;
+
+        if (!data || typeof data !== "object") return;
+
+        if (data.type === "KULZZY_NAV_STATE") {
+            navigationStateReceived = true;
+
+            navigationDepth = Number(data.depth) || 0;
+
+            navigationAtRoot = typeof data.atRoot === "boolean"
+                ? data.atRoot
+                : navigationDepth <= 0;
+        }
+    });
+
+    navigationFrame.addEventListener("load", function () {
+        navigationStateReceived = false;
+        navigationDepth = null;
+        navigationAtRoot = null;
+
+        requestNavigationState();
+    });
+
+    window.addEventListener("popstate", function () {
+        if (handlingBack) return;
+
+        handlingBack = true;
+
+        handleAppBack();
+
+        setTimeout(function () {
+            handlingBack = false;
+        }, 100);
+    });
+
+    function initializeBackNavigation() {
+        try {
+            history.replaceState(
+                {
+                    kulzzyApp: true,
+                    screen: "main"
+                },
+                "",
+                location.href
+            );
+
+            history.pushState(
+                {
+                    kulzzyApp: true,
+                    screen: "guard"
+                },
+                "",
+                location.href
+            );
+        } catch (error) {
+            console.error("Kulzzy Back setup failed:", error);
+        }
+
+        requestNavigationState();
+    }
+
+    initializeBackNavigation();
+
+    window.kulzzyAppBack = handleAppBack;
+
 })();
 </script>
 
 <!-- KULZZY MAIN APP UNIVERSAL MEDIA BRIDGE -->
+
 <script>
-(function(){
- "use strict";
- var TRUSTED_PLAYER_ORIGIN="https://kulzzy.github.io";
- var RADIO_ORIGIN="https://kulzzy-auto-player.pages.dev";
- var radioFrame=document.getElementById("kulzzyRadioPlayerFrame");
- var activePlayers=Object.create(null);
- var radioIsPaused=false;
- var lastCommands=Object.create(null);
- function getActivePlayerCount(){return Object.keys(activePlayers).length}
- function sendRadioCommand(action){
-  if(!radioFrame||!radioFrame.contentWindow){console.error("Kulzzy media bridge: Radio iframe not found.");return false}
-  try{
-   radioFrame.contentWindow.postMessage({type:"KULZZY_MEDIA_CONTROL",action:action,source:"KULZZY_MAIN_APP"},RADIO_ORIGIN);
-   return true;
-  }catch(error){console.error("Kulzzy radio control message failed:",error);return false}
- }
- function pauseRadio(){
-  if(radioIsPaused)return true;
-  var sent=sendRadioCommand("pause");
-  if(sent){radioIsPaused=true;console.log("Kulzzy Radio pause command sent.")}
-  return sent;
- }
- function resumeRadio(){
-  if(!radioIsPaused)return true;
-  var sent=sendRadioCommand("resume");
-  if(sent){radioIsPaused=false;console.log("Kulzzy Radio resume command sent.")}
-  return sent;
- }
- function sendAcknowledgement(event,data,action){
-  if(!event.source)return;
-  try{
-   event.source.postMessage({
-    type:"KULZZY_MEDIA_CONTROL_ACK",playerId:data.playerId,action:action,
-    activePlayers:getActivePlayerCount(),radioPaused:radioIsPaused,radioFrameFound:!!radioFrame
-   },event.origin);
-  }catch(error){console.error("Kulzzy media acknowledgement failed:",error)}
- }
- function processMediaCommand(event){
-  if(event.origin!==TRUSTED_PLAYER_ORIGIN)return;
-  var data=event.data;
-  if(!data||typeof data!=="object"||data.type!=="KULZZY_MEDIA_CONTROL")return;
-  if(typeof data.playerId!=="string"||!data.playerId.trim())return;
-  var playerId=data.playerId.trim();
-  var action=String(data.action||"").toLowerCase();
-  if(!["play","stop","pause","ended","error"].includes(action))return;
-  if(data.commandId){
-   var commandKey=playerId+":"+data.commandId;
-   if(lastCommands[commandKey]){sendAcknowledgement(event,data,action);return}
-   lastCommands[commandKey]=true;
-   setTimeout(function(){delete lastCommands[commandKey]},30000);
-  }
-  if(action==="play"){activePlayers[playerId]=true;pauseRadio()}
-  else{
-   delete activePlayers[playerId];
-   if(getActivePlayerCount()===0)resumeRadio();
-  }
-  sendAcknowledgement(event,data,action);
-  console.log("Kulzzy media bridge:",playerId,action,"Active players:",getActivePlayerCount());
- }
- window.addEventListener("message",processMediaCommand);
- if(radioFrame){
-  radioFrame.addEventListener("load",function(){
-   if(getActivePlayerCount()>0){radioIsPaused=false;pauseRadio()}
-  });
- }
- window.kulzzyMediaBridge={
-  getActivePlayers:getActivePlayerCount,
-  isRadioPaused:function(){return radioIsPaused}
- };
- console.log("Kulzzy Main App Universal Media Bridge is ready.");
+(function () {
+    "use strict";
+
+    var TRUSTED_PLAYER_ORIGIN = "https://kulzzy.github.io";
+    var RADIO_ORIGIN = "https://kulzzy-auto-player.pages.dev";
+
+    var radioFrame = document.getElementById("kulzzyRadioPlayerFrame");
+
+    var activePlayers = Object.create(null);
+    var radioIsPaused = false;
+    var lastCommands = Object.create(null);
+
+    function getActivePlayerCount() {
+        return Object.keys(activePlayers).length;
+    }
+
+    function sendRadioCommand(action) {
+        if (!radioFrame || !radioFrame.contentWindow) {
+            console.error("Kulzzy media bridge: Radio iframe not found.");
+            return false;
+        }
+
+        try {
+            radioFrame.contentWindow.postMessage({
+                type: "KULZZY_MEDIA_CONTROL",
+                action: action,
+                source: "KULZZY_MAIN_APP"
+            }, RADIO_ORIGIN);
+
+            return true;
+
+        } catch (error) {
+            console.error("Kulzzy radio control message failed:", error);
+            return false;
+        }
+    }
+
+    function pauseRadio() {
+        if (radioIsPaused) return true;
+
+        var sent = sendRadioCommand("pause");
+
+        if (sent) {
+            radioIsPaused = true;
+            console.log("Kulzzy Radio pause command sent.");
+        }
+
+        return sent;
+    }
+
+    function resumeRadio() {
+        if (!radioIsPaused) return true;
+
+        var sent = sendRadioCommand("resume");
+
+        if (sent) {
+            radioIsPaused = false;
+            console.log("Kulzzy Radio resume command sent.");
+        }
+
+        return sent;
+    }
+
+    function sendAcknowledgement(event, data, action) {
+        if (!event.source) return;
+
+        try {
+            event.source.postMessage({
+                type: "KULZZY_MEDIA_CONTROL_ACK",
+                playerId: data.playerId,
+                action: action,
+                activePlayers: getActivePlayerCount(),
+                radioPaused: radioIsPaused,
+                radioFrameFound: !!radioFrame
+            }, event.origin);
+
+        } catch (error) {
+            console.error("Kulzzy media acknowledgement failed:", error);
+        }
+    }
+
+    function processMediaCommand(event) {
+        if (event.origin !== TRUSTED_PLAYER_ORIGIN) return;
+
+        var data = event.data;
+
+        if (!data || typeof data !== "object") return;
+        if (data.type !== "KULZZY_MEDIA_CONTROL") return;
+
+        if (
+            typeof data.playerId !== "string" ||
+            !data.playerId.trim()
+        ) return;
+
+        var playerId = data.playerId.trim();
+        var action = String(data.action || "").toLowerCase();
+
+        if (
+            action !== "play" &&
+            action !== "stop" &&
+            action !== "pause" &&
+            action !== "ended" &&
+            action !== "error"
+        ) return;
+
+        if (data.commandId) {
+            var commandKey = playerId + ":" + data.commandId;
+
+            if (lastCommands[commandKey]) {
+                sendAcknowledgement(event, data, action);
+                return;
+            }
+
+            lastCommands[commandKey] = true;
+
+            setTimeout(function () {
+                delete lastCommands[commandKey];
+            }, 30000);
+        }
+
+        if (action === "play") {
+            activePlayers[playerId] = true;
+            pauseRadio();
+
+        } else {
+            delete activePlayers[playerId];
+
+            if (getActivePlayerCount() === 0) {
+                resumeRadio();
+            }
+        }
+
+        sendAcknowledgement(event, data, action);
+
+        console.log(
+            "Kulzzy media bridge:",
+            playerId,
+            action,
+            "Active players:",
+            getActivePlayerCount()
+        );
+    }
+
+    window.addEventListener("message", processMediaCommand);
+
+    if (radioFrame) {
+        radioFrame.addEventListener("load", function () {
+            if (getActivePlayerCount() > 0) {
+                radioIsPaused = false;
+                pauseRadio();
+            }
+        });
+    }
+
+    window.kulzzyMediaBridge = {
+        getActivePlayers: getActivePlayerCount,
+        isRadioPaused: function () {
+            return radioIsPaused;
+        }
+    };
+
+    console.log("Kulzzy Main App Universal Media Bridge is ready.");
 })();
 </script>
 
 <!-- FIREBASE INSTALLATION TRACKING -->
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
 <script>
-(function(){
- const firebaseConfig={
-  apiKey:"AIzaSyDB9FAkoACYzpV2Zo1JxakfbM-n6ulI4hc",
-  authDomain:"kulzzy-app-store.firebaseapp.com",
-  databaseURL:"https://kulzzy-app-store-default-rtdb.europe-west1.firebasedatabase.app/",
-  projectId:"kulzzy-app-store",
-  storageBucket:"kulzzy-app-store.firebasestorage.app",
-  messagingSenderId:"235874023923",
-  appId:"1:235874023923:web:a85287300ae114f3143a86"
- };
- try{
-  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-  const auth=firebase.auth();
-  const database=firebase.database();
-  const authReady=auth.signInAnonymously().then(function(){return auth.currentUser})
-   .catch(function(error){console.error("Kulzzy installation authentication failed:",error);throw error});
-  async function recordKulzzyInstallation(){
-   try{
-    const user=await authReady;
-    if(!user)throw new Error("Anonymous user unavailable.");
-    const claimRef=database.ref("installClaims/"+user.uid);
-    const result=await claimRef.transaction(function(currentValue){
-     if(currentValue===null)return true;
-     return;
-    });
-    if(result.committed)console.log("Kulzzy Radio installation recorded.");
-    else console.log("This Firebase account already has an installation claim.");
-   }catch(error){console.error("Could not record Kulzzy installation:",error)}
-  }
-  window.addEventListener("appinstalled",function(){
-   try{localStorage.setItem("kulzzyRadioInstalled","true")}catch(error){}
-   recordKulzzyInstallation();
-  });
-  window.kulzzyRecordInstallation=recordKulzzyInstallation;
- }catch(error){console.error("Kulzzy Firebase setup failed:",error)}
+(function () {
+    const firebaseConfig = {
+        apiKey: "AIzaSyDB9FAkoACYzpV2Zo1JxakfbM-n6ulI4hc",
+        authDomain: "kulzzy-app-store.firebaseapp.com",
+        databaseURL: "https://kulzzy-app-store-default-rtdb.europe-west1.firebasedatabase.app/",
+        projectId: "kulzzy-app-store",
+        storageBucket: "kulzzy-app-store.firebasestorage.app",
+        messagingSenderId: "235874023923",
+        appId: "1:235874023923:web:a85287300ae114f3143a86"
+    };
+
+    try {
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        const authReady = auth.signInAnonymously().then(function () {
+            return auth.currentUser;
+        }).catch(function (error) {
+            console.error("Kulzzy installation authentication failed:", error);
+            throw error;
+        });
+
+        async function recordKulzzyInstallation() {
+            try {
+                const user = await authReady;
+
+                if (!user) {
+                    throw new Error("Anonymous user unavailable.");
+                }
+
+                const claimRef = database.ref("installClaims/" + user.uid);
+
+                const result = await claimRef.transaction(function (currentValue) {
+                    if (currentValue === null) return true;
+                    return;
+                });
+
+                if (result.committed) {
+                    console.log("Kulzzy Radio installation recorded.");
+                } else {
+                    console.log("This Firebase account already has an installation claim.");
+                }
+
+            } catch (error) {
+                console.error("Could not record Kulzzy installation:", error);
+            }
+        }
+
+        window.addEventListener("appinstalled", function () {
+            localStorage.setItem("kulzzyRadioInstalled", "true");
+            recordKulzzyInstallation();
+        });
+
+        window.kulzzyRecordInstallation = recordKulzzyInstallation;
+
+    } catch (error) {
+        console.error("Kulzzy Firebase setup failed:", error);
+    }
 })();
 </script>
 
-<!-- PWA SERVICE WORKER REGISTRATION AND AUTOMATIC UPDATES -->
+<!-- PWA INSTALLATION AND AUTOMATIC UPDATES -->
+
 <script>
-if("serviceWorker" in navigator){
- window.addEventListener("load",async function(){
-  try{
-   const registration=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
-   registration.update();
-   setInterval(function(){registration.update()},60000);
-   registration.addEventListener("updatefound",function(){
-    const newWorker=registration.installing;
-    if(!newWorker)return;
-    newWorker.addEventListener("statechange",function(){
-     if(newWorker.state==="installed"&&navigator.serviceWorker.controller){
-      newWorker.postMessage({type:"SKIP_WAITING"});
-     }
+let kulzzyInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    kulzzyInstallPrompt = event;
+});
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async function () {
+        try {
+            const registration = await navigator.serviceWorker.register(
+                "./sw.js",
+                {scope: "./"}
+            );
+
+            registration.update();
+
+            setInterval(function () {
+                registration.update();
+            }, 60000);
+
+            registration.addEventListener("updatefound", function () {
+                const newWorker = registration.installing;
+
+                if (!newWorker) return;
+
+                newWorker.addEventListener("statechange", function () {
+                    if (
+                        newWorker.state === "installed" &&
+                        navigator.serviceWorker.controller
+                    ) {
+                        newWorker.postMessage({type: "SKIP_WAITING"});
+                    }
+                });
+            });
+
+        } catch (error) {
+            console.error("Service Worker registration failed:", error);
+        }
     });
-   });
-  }catch(error){console.error("Service Worker registration failed:",error)}
- });
 }
-let kulzzyRefreshing=false;
-if("serviceWorker" in navigator){
- navigator.serviceWorker.addEventListener("controllerchange",function(){
-  if(kulzzyRefreshing)return;
-  kulzzyRefreshing=true;
-  window.location.reload();
- });
+
+let kulzzyRefreshing = false;
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (kulzzyRefreshing) return;
+
+        kulzzyRefreshing = true;
+        window.location.reload();
+    });
 }
+
+window.kulzzyInstallApp = async function () {
+    if (!kulzzyInstallPrompt) {
+        alert("Open your browser menu ⋮ and select 'Install app' or 'Add to Home screen'.");
+        return;
+    }
+
+    try {
+        kulzzyInstallPrompt.prompt();
+
+        const choice = await kulzzyInstallPrompt.userChoice;
+
+        console.log("Installation:", choice.outcome);
+
+        kulzzyInstallPrompt = null;
+
+    } catch (error) {
+        console.error("Installation error:", error);
+    }
+};
+
+window.addEventListener("appinstalled", function () {
+    kulzzyInstallPrompt = null;
+
+    try {
+        localStorage.setItem("kulzzyRadioInstalled", "true");
+    } catch (error) {}
+});
 </script>
 
-<!-- ONE CENTRAL INSTALL CONTROLLER -->
 <script src="./install.js"></script>
 
 <!-- Cloudflare Pages deployment trigger -->
+
 </body>
 </html>
