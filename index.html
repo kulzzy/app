@@ -13,10 +13,12 @@
 <link rel="preconnect" href="https://krn-navigation-bar.pages.dev" crossorigin>
 <link rel="preconnect" href="https://kulzzy-auto-player.pages.dev" crossorigin>
 <link rel="preconnect" href="https://kulzzy.github.io" crossorigin>
+<link rel="preconnect" href="https://kulzzy-business-champion.donshangti2.workers.dev" crossorigin>
 
 <link rel="dns-prefetch" href="//krn-navigation-bar.pages.dev">
 <link rel="dns-prefetch" href="//kulzzy-auto-player.pages.dev">
 <link rel="dns-prefetch" href="//kulzzy.github.io">
+<link rel="dns-prefetch" href="//kulzzy-business-champion.donshangti2.workers.dev">
 
 <style>
 * {
@@ -96,6 +98,48 @@ body::before {
     top: max(12px, env(safe-area-inset-top, 0px));
     right: 12px;
     z-index: 1003;
+    background: #ffd000;
+    color: #06152B;
+    border: 2px solid #fff;
+    border-radius: 30px;
+    padding: 11px 16px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,.5);
+}
+
+/* BUSINESS CHAMPION CONNECTION */
+
+#kulzzyBusinessLayer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100vh - 109px);
+    height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
+    z-index: 1002;
+    background: #06122a;
+    overflow: hidden;
+}
+
+#kulzzyBusinessLayer[hidden] {
+    display: none !important;
+}
+
+#kulzzyBusinessFrame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #06122a;
+}
+
+#kulzzyBusinessClose {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    right: 12px;
+    z-index: 1004;
     background: #ffd000;
     color: #06152B;
     border: 2px solid #fff;
@@ -221,7 +265,8 @@ body::before {
         height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
     }
 
-    #kulzzySharedSongLayer {
+    #kulzzySharedSongLayer,
+    #kulzzyBusinessLayer {
         height: calc(100vh - 109px);
         height: calc(100dvh - 109px - env(safe-area-inset-bottom, 0px));
     }
@@ -310,6 +355,25 @@ body::before {
 
 </div>
 
+<!-- BUSINESS CHAMPION PAGE CONNECTION -->
+
+<div id="kulzzyBusinessLayer" hidden>
+
+    <button
+        id="kulzzyBusinessClose"
+        type="button">
+        ✕ BACK TO KULZZY APP
+    </button>
+
+    <iframe
+        id="kulzzyBusinessFrame"
+        title="Kulzzy Business Champion"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen"
+        loading="eager">
+    </iframe>
+
+</div>
+
 <!-- FLOATING RADIO PLAYER -->
 
 <div id="kulzzyFloatingRadio">
@@ -355,7 +419,6 @@ body::before {
     const params = new URLSearchParams(window.location.search);
 
     const songId = params.get("song");
-
     const songTitle = params.get("title");
 
     const songLayer = document.getElementById(
@@ -374,14 +437,6 @@ body::before {
         return;
     }
 
-    /*
-    RECEIVE THE ARTIST'S SONG ID
-
-    The main application receives the song ID
-    from the artist's shared link and forwards
-    it to the Music Streaming Worker.
-    */
-
     const songURL = new URL(MUSIC_STREAMING_URL);
 
     songURL.searchParams.set("song", songId);
@@ -390,26 +445,12 @@ body::before {
         songURL.searchParams.set("title", songTitle);
     }
 
-    /*
-    OPEN THE MUSIC STREAMING PAGE INSIDE
-    THE KULZZY RADIO MAIN APPLICATION.
-    */
-
     songLayer.hidden = false;
-
     songFrame.src = songURL.toString();
-
-    /*
-    RETURN TO THE NORMAL KULZZY APP.
-
-    Removing the iframe source also stops
-    playback when the listener closes the page.
-    */
 
     closeButton.addEventListener("click", function () {
 
         songFrame.src = "about:blank";
-
         songLayer.hidden = true;
 
         try {
@@ -433,6 +474,95 @@ body::before {
     console.log(
         "Kulzzy shared song connection activated:",
         songId
+    );
+
+})();
+</script>
+
+<!-- BUSINESS CHAMPION SHARE LINK RECEIVER -->
+
+<script>
+(function () {
+    "use strict";
+
+    const BUSINESS_CHAMPION_URL =
+        "https://kulzzy-business-champion.donshangti2.workers.dev/";
+
+    const params = new URLSearchParams(window.location.search);
+
+    const businessSlug = params.get("business");
+
+    const businessLayer = document.getElementById(
+        "kulzzyBusinessLayer"
+    );
+
+    const businessFrame = document.getElementById(
+        "kulzzyBusinessFrame"
+    );
+
+    const closeButton = document.getElementById(
+        "kulzzyBusinessClose"
+    );
+
+    if (!businessSlug) {
+        return;
+    }
+
+    /*
+       RECEIVE THE UNIQUE BUSINESS SHARE SLUG.
+
+       The main app forwards the slug to the
+       Business Champion public page.
+    */
+
+    const businessURL = new URL(BUSINESS_CHAMPION_URL);
+
+    businessURL.searchParams.set(
+        "business",
+        businessSlug
+    );
+
+    /*
+       OPEN BUSINESS CHAMPION INSIDE KULZZY RADIO.
+    */
+
+    businessLayer.hidden = false;
+
+    businessFrame.src = businessURL.toString();
+
+    /*
+       CLOSE BUSINESS CHAMPION AND RETURN TO THE APP.
+    */
+
+    closeButton.addEventListener("click", function () {
+
+        businessFrame.src = "about:blank";
+
+        businessLayer.hidden = true;
+
+        try {
+            const cleanURL = new URL(window.location.href);
+
+            cleanURL.searchParams.delete("business");
+
+            window.history.replaceState(
+                {kulzzyApp: true},
+                "",
+                cleanURL.pathname + cleanURL.search + cleanURL.hash
+            );
+
+        } catch (error) {
+            console.warn(
+                "Could not clean Business Champion URL:",
+                error
+            );
+        }
+
+    });
+
+    console.log(
+        "Kulzzy Business Champion connection activated:",
+        businessSlug
     );
 
 })();
@@ -548,14 +678,36 @@ body::before {
     function handleAppBack() {
         var now = Date.now();
 
+        /*
+           If Business Champion is open, close it first.
+        */
+
+        var businessLayer = document.getElementById("kulzzyBusinessLayer");
+
+        if (businessLayer && !businessLayer.hidden) {
+            document.getElementById("kulzzyBusinessClose").click();
+            restoreBackGuard();
+            return;
+        }
+
+        /*
+           If a shared song is open, close it first.
+        */
+
+        var songLayer = document.getElementById("kulzzySharedSongLayer");
+
+        if (songLayer && !songLayer.hidden) {
+            document.getElementById("kulzzySharedSongClose").click();
+            restoreBackGuard();
+            return;
+        }
+
         if (!navigationStateReceived) {
             requestNavigationState();
             sendBackToNavigation();
             restoreBackGuard();
             return;
         }
-
-        /* Return to the previous page inside Kulzzy first. */
 
         if (
             navigationAtRoot === false ||
@@ -569,8 +721,6 @@ body::before {
             return;
         }
 
-        /* First Back at the home screen. */
-
         if (
             !lastBackTime ||
             now - lastBackTime > backPromptDuration
@@ -581,15 +731,8 @@ body::before {
             return;
         }
 
-        /* Second Back within two seconds. */
-
         lastBackTime = 0;
         hideBackMessage();
-
-        /*
-           Do not restore the history guard here.
-           Allow Android/browser to handle leaving the app.
-        */
     }
 
     window.addEventListener("message", function (event) {
