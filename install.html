@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#06122a">
 <meta name="description" content="Install Kulzzy Radio on your phone.">
 <title>Install Kulzzy Radio</title><link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
@@ -11,13 +11,18 @@
     box-sizing: border-box;
 }
 
+@property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
 html, body {
     margin: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
     font-family: Arial, Helvetica, sans-serif;
-    background: transparent;
     color: white;
 }
 
@@ -26,6 +31,11 @@ body {
     align-items: center;
     justify-content: center;
     padding: 14px;
+
+    background:
+        radial-gradient(ellipse at 15% 20%, rgba(120, 0, 30, 0.28), transparent 45%),
+        radial-gradient(ellipse at 85% 80%, rgba(120, 0, 30, 0.24), transparent 45%),
+        linear-gradient(135deg, #020713, #071a35, #020713);
 }
 
 main {
@@ -35,11 +45,79 @@ main {
 }
 
 .card {
+    position: relative;
+    isolation: isolate;
     padding: 24px 18px;
     border: 1px solid #ffd700;
     border-radius: 20px;
-    background: #020d1a;
+    background: linear-gradient(145deg, #06152b, #020914);
     text-align: center;
+    box-shadow:
+        0 15px 45px rgba(0, 0, 0, 0.55),
+        0 0 25px rgba(255, 20, 60, 0.12);
+}
+
+/* MOVING RED LIGHT AROUND THE BOX */
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 24px;
+    padding: 3px;
+
+    background: conic-gradient(
+        from var(--angle),
+        transparent 0deg,
+        transparent 270deg,
+        #ff002f 300deg,
+        #ff526e 315deg,
+        #ff002f 330deg,
+        transparent 350deg,
+        transparent 360deg
+    );
+
+    animation: redLightMove 3s linear infinite;
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    pointer-events: none;
+    z-index: -1;
+    filter: drop-shadow(0 0 5px #ff003c)
+            drop-shadow(0 0 12px rgba(255, 0, 50, 0.8));
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border-radius: 28px;
+    background: conic-gradient(
+        from var(--angle),
+        transparent 0deg,
+        transparent 270deg,
+        rgba(255, 0, 50, 0.65) 310deg,
+        transparent 350deg
+    );
+    filter: blur(15px);
+    opacity: 0.65;
+    animation: redLightMove 3s linear infinite;
+    pointer-events: none;
+    z-index: -2;
+}
+
+@keyframes redLightMove {
+    from {
+        --angle: 0deg;
+    }
+    to {
+        --angle: 360deg;
+    }
 }
 
 .logo {
