@@ -1136,9 +1136,65 @@ window.addEventListener("appinstalled", function () {
 });
 </script>
 
-<script src="./install.js"></script>
+<script src="./install.js"></script><!-- KULZZY STATISTICS VISITOR TRACKING --><script>
+(function () {
+    "use strict";
 
-<!-- Cloudflare Pages deployment trigger -->
+    const API_URL = "https://kulzzy-stats-api.donshangti2.workers.dev";
 
-</body>
+    function makeId() {
+        if (crypto.randomUUID) {
+            return crypto.randomUUID().replace(/-/g, "");
+        }
+
+        return "krn" + Date.now().toString(36) +
+            Math.random().toString(36).slice(2) +
+            Math.random().toString(36).slice(2);
+    }
+
+    function getId(storage, key) {
+        let id = storage.getItem(key);
+
+        if (!id || !/^[a-zA-Z0-9_-]{16,100}$/.test(id)) {
+            id = makeId();
+            storage.setItem(key, id);
+        }
+
+        return id;
+    }
+
+    const visitorId = getId(localStorage, "kulzzy_stats_visitor_id");
+    const sessionId = getId(sessionStorage, "kulzzy_stats_session_id");
+
+    async function trackVisitor() {
+        try {
+            await fetch(API_URL + "/track/visitor", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: visitorId,
+                    session: sessionId
+                }),
+                keepalive: true
+            });
+        } catch (error) {
+            console.warn("Kulzzy visitor tracking connection failed.");
+        }
+    }
+
+    trackVisitor();
+
+    setInterval(trackVisitor, 30000);
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+            trackVisitor();
+        }
+    });
+
+    console.log("Kulzzy visitor tracking connected.");
+})();
+</script><!-- Cloudflare Pages deployment trigger --></body>
 </html>
